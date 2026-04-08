@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #070b14;
+  --panel:  #0d1420;
+  --steel:  #141e30;
+  --blue:   #1a6aff;
+  --blue2:  #4a90ff;
+  --cyan:   #00c8f0;
+  --gold:   #e07820;
+  --gold2:  #f0a040;
+  --text:   #d0dff0;
+  --muted:  #4a6080;
+  --border: rgba(74,144,255,0.18);
+  --orange: #e06010;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── CIRCUIT BG ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(26,106,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,106,255,0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events:none; z-index:0;
+}
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(26,106,255,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(224,120,32,0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 100% 100%, rgba(0,200,240,0.06) 0%, transparent 40%);
+  pointer-events:none; z-index:0;
+}
+
+/* scan-line strip */
+.scanline {
+  position:fixed; inset:0;
+  background:repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px
+  );
+  pointer-events:none; z-index:1;
+}
+
+/* ── HEADER ── */
+.header {
+  position:relative; z-index:10;
+  text-align:center;
+  padding:28px 20px 16px;
+  background: linear-gradient(180deg, #0a1020 0%, rgba(7,11,20,0.6) 100%);
+  border-bottom: 1px solid rgba(74,144,255,0.2);
+}
+
+.brand-row {
+  display:flex; align-items:baseline;
+  justify-content:center; gap:4px;
+  margin-bottom:8px;
+}
+
+.brand-adcomv {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(36px,8vw,72px);
+  font-weight:900;
+  background: linear-gradient(160deg, #ffffff 0%, #c8d8ff 40%, var(--blue2) 75%, #1040cc 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 20px rgba(74,144,255,0.5));
+  letter-spacing:2px;
+  line-height:1;
+}
+
+.brand-ai {
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(36px,8vw,72px);
+  font-weight:900;
+  background: linear-gradient(160deg, #a0d0ff 0%, var(--cyan) 60%, #0080cc 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 20px rgba(0,200,240,0.6));
+  font-style:italic;
+  line-height:1;
+}
+
+.brand-sub {
+  font-size:clamp(12px,2vw,16px);
+  color:rgba(160,200,255,0.7);
+  letter-spacing:2px;
+  font-style:italic;
+}
+
+.acronym-bar {
+  margin-top:10px;
+  display:flex; justify-content:center; gap:0;
+  flex-wrap:wrap;
+}
+.ac-letter {
+  font-family:'Orbitron',sans-serif;
+  font-size:13px; font-weight:700;
+  letter-spacing:1px;
+  padding:4px 8px;
+}
+.ac-letter.hl { color:var(--cyan); }
+.ac-letter.nm { color:rgba(160,200,255,0.5); }
+
+/* ── MAIN PANEL ── */
+.main-wrap {
+  position:relative; z-index:5;
+  max-width:1000px;
+  margin:0 auto;
+  padding:20px 16px;
+}
+
+.workflow-panel {
+  background: linear-gradient(160deg, #0d1420, #080e18);
+  border:1px solid rgba(74,144,255,0.2);
+  border-radius:10px;
+  padding:24px;
+  box-shadow:
+    0 0 0 1px rgba(74,144,255,0.06),
+    0 8px 40px rgba(0,0,0,0.6),
+    inset 0 0 60px rgba(26,106,255,0.03);
+  position:relative;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+
+/* corner decorations */
+.workflow-panel::before,.workflow-panel::after {
+  content:'';
+  position:absolute;
+  width:20px; height:20px;
+  border-color:var(--gold); border-style:solid;
+}
+.workflow-panel::before { top:8px; left:8px; border-width:2px 0 0 2px; }
+.workflow-panel::after  { bottom:8px; right:8px; border-width:0 2px 2px 0; }
+
+/* dot matrix top */
+.dot-matrix {
+  display:flex; gap:5px; margin-bottom:16px; opacity:0.4;
+}
+.dot-matrix span {
+  width:5px; height:5px; border-radius:50%;
+  background:var(--blue2);
+}
+.dot-matrix span:nth-child(even){ background:var(--gold); }
+
+/* ── WORKFLOW ROW ── */
+.workflow-row {
+  display:flex;
+  align-items:center;
+  gap:0;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+/* step card */
+.step-card {
+  background: linear-gradient(160deg, #141e30, #0d1420);
+  border:1px solid rgba(74,144,255,0.22);
+  border-radius:8px;
+  padding:14px 16px;
+  width:145px;
+  flex-shrink:0;
+  cursor:pointer;
+  transition:all 0.25s;
+  text-align:center;
+  position:relative;
+  text-decoration:none;
+}
+.step-card:hover {
+  border-color:var(--blue2);
+  transform:translateY(-3px);
+  box-shadow:0 8px 24px rgba(26,106,255,0.2);
+  background: linear-gradient(160deg, #182540, #111c2e);
+}
+
+.sc-app-icon {
+  width:44px; height:44px;
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 10px;
+  font-size:24px;
+  border:1px solid rgba(74,144,255,0.2);
+}
+
+.sc-app-name {
+  font-size:15px; font-weight:700;
+  color:var(--text); margin-bottom:3px;
+}
+
+.sc-app-role {
+  font-size:11px; color:var(--muted);
+  letter-spacing:0.5px;
+}
+
+.sc-dl-btn {
+  margin-top:10px;
+  display:inline-flex; align-items:center; gap:5px;
+  background:rgba(26,106,255,0.15);
+  border:1px solid rgba(74,144,255,0.3);
+  border-radius:4px;
+  padding:4px 10px;
+  font-size:10px; font-weight:700;
+  color:var(--blue2); letter-spacing:0.5px;
+  text-decoration:none;
+  transition:all 0.2s;
+}
+.sc-dl-btn:hover {
+  background:rgba(26,106,255,0.3);
+  border-color:var(--blue2);
+  color:#fff;
+}
+
+/* arrow */
+.step-arrow {
+  font-size:22px;
+  color:rgba(74,144,255,0.5);
+  padding:0 6px;
+  flex-shrink:0;
+  filter:drop-shadow(0 0 4px rgba(74,144,255,0.3));
+  animation:arr-pulse 2s ease-in-out infinite;
+}
+.step-arrow:nth-child(even){ animation-delay:0.5s; }
+@keyframes arr-pulse{0%,100%{opacity:0.4;}50%{opacity:0.9;}}
+
+/* ── ROI OUTPUT ── */
+.roi-card {
+  background: linear-gradient(160deg, #18140c, #100e08);
+  border:2px solid var(--gold);
+  border-radius:10px;
+  padding:16px;
+  width:240px;
+  flex-shrink:0;
+  box-shadow:0 0 24px rgba(224,120,32,0.2);
+  animation:roi-glow 4s ease-in-out infinite;
+}
+@keyframes roi-glow{
+  0%,100%{box-shadow:0 0 24px rgba(224,120,32,0.2);}
+  50%{box-shadow:0 0 40px rgba(224,120,32,0.4);}
+}
+
+.roi-title {
+  font-family:'Orbitron',sans-serif;
+  font-size:14px; font-weight:900;
+  color:var(--gold2);
+  text-align:center;
+  margin-bottom:3px;
+  letter-spacing:1px;
+}
+.roi-sub {
+  font-size:11px; color:rgba(200,160,80,0.6);
+  text-align:center; margin-bottom:10px;
+  letter-spacing:0.5px;
+}
+
+/* thumbnail grid */
+.thumb-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+}
+
+.thumb {
+  aspect-ratio:1;
+  border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800;
+  letter-spacing:0.5px;
+  cursor:pointer; transition:all 0.2s;
+  position:relative; overflow:hidden;
+  border:1px solid rgba(255,255,255,0.08);
+  text-shadow:0 1px 3px rgba(0,0,0,0.8);
+}
+.thumb:hover{ transform:scale(1.06); border-color:var(--gold2); z-index:2; }
+
+.th-1{ background:linear-gradient(135deg,#cc1a00,#ff4020); color:#fff; }
+.th-2{ background:linear-gradient(135deg,#cc6000,#ff9020); color:#fff; }
+.th-3{ background:linear-gradient(135deg,#aa1000,#dd3010); color:#fff; }
+.th-4{ background:linear-gradient(135deg,#c07000,#e09030); color:#fff; }
+.th-5{ background:linear-gradient(135deg,#aa2000,#dd5000); color:#fff; }
+.th-6{ background:linear-gradient(135deg,#880000,#cc2000); color:#fff; }
+.th-7{ background:linear-gradient(135deg,#cc3000,#ff5010); color:#fff; }
+.th-8{ background:linear-gradient(135deg,#bb6000,#ee9020); color:#fff; }
+.th-9{ background:linear-gradient(135deg,#cc1000,#ff3020); color:#fff; }
+
+.thumb-label {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  text-align:center;
+  padding:3px;
+  line-height:1.2;
+  font-size:9px;
+}
+
+/* connecting line under workflow */
+.workflow-line {
+  height:2px;
+  background: linear-gradient(90deg, transparent, rgba(26,106,255,0.3), var(--blue2), rgba(26,106,255,0.3), transparent);
+  margin:16px 0 6px;
+  border-radius:1px;
+  position:relative;
+}
+.workflow-line::before {
+  content:'';
+  position:absolute;
+  top:-1px; left:50%;
+  width:6px; height:4px;
+  background:var(--cyan);
+  border-radius:2px;
+  box-shadow:0 0 8px var(--cyan);
+  animation:dot-slide 3s linear infinite;
+}
+@keyframes dot-slide{
+  from{left:0%; transform:translateX(0);}
+  to{left:100%; transform:translateX(-6px);}
+}
+
+/* ── BOTTOM BAR ── */
+.bottom-bar {
+  position:relative; z-index:10;
+  background: linear-gradient(90deg, #0d1020, #141a28, #0d1020);
+  border-top:2px solid var(--gold);
+  display:flex;
+  align-items:stretch;
+  max-width:1000px;
+  margin:0 auto 0;
+  border-radius:0 0 8px 8px;
+  overflow:hidden;
+  box-shadow:0 4px 24px rgba(0,0,0,0.5), 0 0 30px rgba(224,120,32,0.1);
+}
+
+.bb-item {
+  flex:1;
+  display:flex; align-items:center; gap:12px;
+  padding:14px 18px;
+  cursor:pointer; transition:all 0.2s;
+  text-decoration:none;
+  border-right:1px solid rgba(74,144,255,0.1);
+  position:relative;
+}
+.bb-item:last-child{ border-right:none; }
+.bb-item::before {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0;
+  height:2px; background:transparent;
+  transition:background 0.2s;
+}
+.bb-item:hover::before { background:var(--gold2); }
+.bb-item:hover { background:rgba(255,255,255,0.03); }
+
+.bb-icon {
+  width:36px; height:36px;
+  border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+}
+.bb-icon.patreon { background:rgba(255,66,77,0.2); border:1px solid rgba(255,66,77,0.3); }
+.bb-icon.tg      { background:rgba(0,136,204,0.2); border:1px solid rgba(0,136,204,0.3); }
+.bb-icon.shopee  { background:rgba(238,77,45,0.2); border:1px solid rgba(238,77,45,0.3); }
+
+.bb-text .bb-label {
+  font-size:14px; font-weight:700;
+  color:var(--text); letter-spacing:0.3px;
+}
+.bb-text .bb-sub {
+  font-size:10px; color:var(--muted);
+  margin-top:2px; letter-spacing:0.5px;
+}
+
+/* ── CHEVRON DIVIDERS ── */
+.bb-chevron {
+  position:absolute; right:-1px; top:0; bottom:0;
+  width:20px; overflow:hidden; z-index:2;
+}
+
+/* ── TOOLTIP ── */
+.tooltip-hint {
+  position:absolute; bottom:calc(100% + 8px); left:50%;
+  transform:translateX(-50%) translateY(6px);
+  background:var(--panel);
+  border:1px solid rgba(74,144,255,0.3);
+  border-radius:6px; padding:6px 12px;
+  font-size:11px; color:var(--blue2);
+  white-space:nowrap; pointer-events:none;
+  opacity:0; transition:all 0.2s;
+  font-weight:600; letter-spacing:0.5px;
+}
+.step-card:hover .tooltip-hint { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* toast */
+.toast {
+  position:fixed; bottom:24px; right:24px;
+  background:var(--panel);
+  border:1px solid var(--blue2);
+  border-radius:8px; padding:11px 20px;
+  font-size:13px; font-weight:600; color:var(--blue2);
+  z-index:600; transform:translateY(60px);
+  transition:transform 0.3s;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.show{ transform:translateY(0); }
+
+@media(max-width:700px){
+  .workflow-row{ gap:8px; }
+  .step-card{ width:130px; }
+  .roi-card{ width:100%; }
+  .step-arrow{ font-size:16px; padding:0 2px; }
+  .bb-item{ padding:12px 10px; gap:8px; }
+  .bb-text .bb-label{ font-size:12px; }
+}
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="brand-row">
+    <span class="brand-adcomv">AdComv</span>
+    <span class="brand-ai">Ai</span>
+  </div>
+  <div class="brand-sub">Advertising Concepts with Movielike Video AI</div>
+
+  
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <div class="workflow-panel">
+
+    <div class="dot-matrix">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- WORKFLOW ROW -->
+    <div class="workflow-row">
+
+      <!-- STEP 1: Copilot -->
+      <a class="step-card"
+         href="https://copilot.microsoft.com/"
+         target="_blank" rel="noopener">
+        <div class="tooltip-hint">⬇ Download Copilot</div>
+        <div class="sc-app-icon" style="background:linear-gradient(135deg,#0050cc,#1a80ff)">🧠</div>
+        <div class="sc-app-name">Copilot</div>
+        <div class="sc-app-role">Photo + Script</div>
+        <span class="sc-dl-btn">⬇ Download</span>
+      </a>
+
+      <div class="step-arrow">→</div>
+
+      <!-- STEP 2: Meta AI -->
+      <a class="step-card"
+         href="https://www.meta.ai/"
+         target="_blank" rel="noopener">
+        <div class="tooltip-hint">🌐 Download Meta AI</div>
+        <div class="sc-app-icon" style="background:linear-gradient(135deg,#0040aa,#0060dd)">Ⓜ️</div>
+        <div class="sc-app-name">Meta AI</div>
+        <div class="sc-app-role">Animation</div>
+        <span class="sc-dl-btn">🌐 Download</span>
+      </a>
+
+      <div class="step-arrow">→</div>
+
+      <!-- STEP 3: NoteGPT -->
+      <a class="step-card"
+         href="https://notegpt.io/"
+         target="_blank" rel="noopener">
+        <div class="tooltip-hint">🌐 Download NoteGPT</div>
+        <div class="sc-app-icon" style="background:linear-gradient(135deg,#1a6a20,#30aa40)">📝</div>
+        <div class="sc-app-name">NoteGPT</div>
+        <div class="sc-app-role">Audio</div>
+        <span class="sc-dl-btn">🌐 Download</span>
+      </a>
+
+      <div class="step-arrow">→</div>
+
+      <!-- STEP 4: InShot -->
+      <a class="step-card"
+         href="https://play.google.com/store/apps/details?id=com.camerasideas.instashot"
+         target="_blank" rel="noopener">
+        <div class="tooltip-hint">⬇ Download InShot</div>
+        <div class="sc-app-icon" style="background:linear-gradient(135deg,#c0002a,#e80040)">📱</div>
+        <div class="sc-app-name">InShot</div>
+        <div class="sc-app-role">Video Editing</div>
+        <span class="sc-dl-btn">⬇ Download</span>
+      </a>
+
+      <div class="step-arrow">→</div>
+
+      
+      </div>
+
+    </div>
+
+    <div class="workflow-line"></div>
+
+    <!-- Flow description -->
+    <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+     
+      <span style="font-size:11px;color:rgba(74,144,255,0.3)">·</span>
+      <span style="font-size:11px;color:rgba(160,200,255,0.5)">Write script &amp; prepare visuals with Copilot</span>
+      <span style="font-size:11px;color:rgba(74,144,255,0.3)">→</span>
+      <span style="font-size:11px;color:rgba(160,200,255,0.5)">Animate with Meta AI</span>
+      <span style="font-size:11px;color:rgba(74,144,255,0.3)">→</span>
+      <span style="font-size:11px;color:rgba(160,200,255,0.5)">Add audio via NoteGPT</span>
+      <span style="font-size:11px;color:rgba(74,144,255,0.3)">→</span>
+      <span style="font-size:11px;color:rgba(160,200,255,0.5)">Final edit in InShot</span>
+      <span style="font-size:11px;color:rgba(74,144,255,0.3)">→</span>
+      <span style="font-size:11px;color:var(--gold2)">ROI Ad Video</span>
+    </div>
+
+    <!-- corner markers -->
+    <div style="position:absolute;top:10px;right:14px;font-family:'Orbitron',sans-serif;font-size:9px;color:rgba(74,144,255,0.25);letter-spacing:2px">
+      ADCOMV AI · v1.0
+    </div>
+    <div style="position:absolute;bottom:10px;left:14px;font-family:'Orbitron',sans-serif;font-size:9px;color:rgba(74,144,255,0.2);letter-spacing:1px">
+      ◉ SYSTEM ACTIVE
+    </div>
+
+  </div><!-- workflow-panel -->
+</div><!-- main-wrap -->
+
+<!-- BOTTOM BAR -->
+<div class="main-wrap" style="padding-top:0;padding-bottom:24px">
+  <div class="bottom-bar">
+
+    <!-- Patreon -->
+    <a class="bb-item"
+       href="https://patreon.com/c/Myredgarnet"
+       target="_blank" rel="noopener">
+      <div class="bb-icon patreon">❤️</div>
+      <div class="bb-text">
+        <div class="bb-label">Join Us on Patreon</div>
+        <div class="bb-sub">patreon.com/c/Myredgarnet</div>
+      </div>
+    </a>
+
+    <!-- TG / WA -->
+    <a class="bb-item"
+       href="https://t.me/Myredgarnet"
+       target="_blank" rel="noopener"
+       onclick="handleConnect(event)">
+      <div class="bb-icon tg">💬</div>
+      <div class="bb-text">
+        <div class="bb-label">Connect with Us</div>
+        <div class="bb-sub">TG · WA · @Myredgarnet</div>
+      </div>
+    </a>
+
+<!-- Shopee -->
+    <a class="bb-item"
+       href="https://ph.shp.ee/59p4rh83?smtt=0.0.9"
+       target="_blank" rel="noopener">
+      <div class="bb-icon shopee">🛍️</div>
+      <div class="bb-text">
+        <div class="bb-label">Visit Our Shopee Store</div>
+        <div class="bb-sub">ph.shp.ee/59p4rh83</div>
+      </div>
+    </a>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function handleConnect(e) {
+  // Let the link open, also show TG/WA options
+  setTimeout(() => {
+    showToast('💬 Also available on WhatsApp: @Myredgarnet');
+  }, 500);
+}
+
+// thumbnail click — shopee redirect
+document.querySelectorAll('.thumb').forEach(t => {
+  t.addEventListener('click', () => {
+    window.open('https://ph.shp.ee/59p4rh83?smtt=0.0.9', '_blank');
+  });
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
